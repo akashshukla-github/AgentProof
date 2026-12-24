@@ -57,3 +57,30 @@ def find_differences(expected_state, actual_state):
             })
 
     return differences
+
+
+def evaluate_process(trace):
+
+    successful_actions = set()
+    issues = []
+
+    for event in trace:
+
+        action = (
+            event["tool"],
+            event["customer_id"],
+            event["order_id"]
+        )
+
+        if action in successful_actions:
+
+            issues.append({
+                "step": event["step"],
+                "failure_type": "REDUNDANT_ACTION",
+                "order_id": event["order_id"]
+            })
+
+        if event["success"]:
+            successful_actions.add(action)
+
+    return issues
