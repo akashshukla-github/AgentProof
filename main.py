@@ -4,8 +4,7 @@ from pathlib import Path
 import database
 from database import initialize_database
 from tools import cancel_order
-from evaluator import get_database_state, evaluate
-
+from evaluator import get_database_state, evaluate, find_differences
 
 def run_experiment(order_ids):
 
@@ -32,6 +31,7 @@ def run_experiment(order_ids):
             actual_state = get_database_state()
 
             result = evaluate(expected_state, actual_state)
+            differences = find_differences(expected_state, actual_state)
 
             print("Initial:", initial_state)
             print("Expected:", expected_state)
@@ -39,6 +39,14 @@ def run_experiment(order_ids):
             print("Evaluation:", result)
             print("Agent actions:", order_ids)
             print("Tool results:", tool_results)
+            if differences:
+                print("Failure Details:")
+
+                for diff in differences:
+                    print("Order ID:", diff["order_id"])
+                    print("Expected:", diff["expected"])
+                    print("Actual:", diff["actual"])
+                    print("Failure Type:", diff["failure_type"])
             print()
 
         finally:
